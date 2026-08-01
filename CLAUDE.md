@@ -18,6 +18,17 @@ Run `scripts/checks.sh --fix` after every task.
 
 Test processes use isolated Application Support storage.
 
+## Fork Development
+
+- Keep `main` exclusively for syncing upstream changes. Never modify it or merge development work into it.
+- Keep `develop`, branched from `main`, as the long-lived local development branch.
+- Keep local development highly decoupled from `main` so upstream changes can be integrated cleanly.
+- Create all feature, bugfix, and other task branches from `develop`. Merge completed work back into `develop`, never into `main`.
+- Create release branches from `develop` using `release-0.x.x`, starting with `release-0.1.0`.
+- Release builds use the application name `Muxyy`.
+- `Muxyy` shares the official Muxy application's configuration, settings, runtime directories, files, and other runtime data. Do not introduce separate storage or configuration isolation; only custom logic and bug fixes differ.
+- Do not use CCM Harness in this repository.
+
 ## Top Level Rules
 
 - Security first
