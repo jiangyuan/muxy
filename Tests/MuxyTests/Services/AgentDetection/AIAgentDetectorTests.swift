@@ -10,6 +10,7 @@ struct AIAgentDetectorTests {
         AIAgentExecutable(providerID: "codex", executableNames: ["codex"]),
         AIAgentExecutable(providerID: "cursor", executableNames: ["cursor-agent", "cursor"]),
         AIAgentExecutable(providerID: "opencode", executableNames: ["opencode"]),
+        AIAgentExecutable(providerID: "traex", executableNames: ["traex", "traecli"]),
     ]
 
     @Test("matches a bare executable name to its provider id")
@@ -22,6 +23,8 @@ struct AIAgentDetectorTests {
     func matchesAlternateName() {
         #expect(AIAgentDetector.providerID(forProcessName: "cursor-agent", executables: executables) == "cursor")
         #expect(AIAgentDetector.providerID(forProcessName: "cursor", executables: executables) == "cursor")
+        #expect(AIAgentDetector.providerID(forProcessName: "traex", executables: executables) == "traex")
+        #expect(AIAgentDetector.providerID(forProcessName: "traecli", executables: executables) == "traex")
     }
 
     @Test("strips a full path before matching")
@@ -74,6 +77,7 @@ struct AIAgentDetectorTests {
     @Test("returns nil when no candidate is an agent")
     func returnsNilForNoCandidate() {
         #expect(AIAgentDetector.providerID(forCandidateNames: ["node", "zsh"], executables: executables) == nil)
+        #expect(AIAgentDetector.providerID(forCandidateNames: ["node", "codex-report"], executables: executables) == nil)
         #expect(AIAgentDetector.providerID(forCandidateNames: [], executables: executables) == nil)
     }
 }

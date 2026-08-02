@@ -12,7 +12,7 @@ final class DetectedAgentStore {
     private init() {}
 
     static func executablesSnapshot(from registry: AIProviderRegistry) -> [AIAgentExecutable] {
-        registry.providers.map {
+        registry.agentDetectionProviders.map {
             AIAgentExecutable(providerID: $0.id, executableNames: $0.executableNames)
         }
     }

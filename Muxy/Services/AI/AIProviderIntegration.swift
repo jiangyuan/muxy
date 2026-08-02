@@ -10,12 +10,15 @@ enum HookVerification: Equatable {
     case failed(String)
 }
 
-protocol AIProviderIntegration {
+protocol AIAgentDetectionProvider {
     var id: String { get }
     var displayName: String { get }
-    var socketTypeKey: String { get }
     var iconName: String { get }
     var executableNames: [String] { get }
+}
+
+protocol AIProviderIntegration: AIAgentDetectionProvider {
+    var socketTypeKey: String { get }
     var hookScriptName: String { get }
     var hookScriptExtension: String { get }
     var configPaths: [String] { get }
@@ -86,6 +89,7 @@ final class AIProviderRegistry {
     private let droidProvider = DroidProvider()
     private let piProvider = PiProvider()
     private let grokProvider = GrokProvider()
+    private let traeXProvider = TraeXProvider()
     private let injectedProviders: [AIProviderIntegration]?
     private let hydrateLoginShellPath: @Sendable () async -> Void
     private let shouldInstallHooksInDebug: @Sendable () -> Bool
@@ -107,6 +111,12 @@ final class AIProviderRegistry {
         piProvider,
         grokProvider,
     ]
+
+    lazy var agentDetectionProviders: [any AIAgentDetectionProvider] = {
+        var detectionProviders: [any AIAgentDetectionProvider] = providers
+        detectionProviders.append(traeXProvider)
+        return detectionProviders
+    }()
 
     init(
         providers: [AIProviderIntegration]? = nil,
@@ -301,7 +311,7 @@ final class AIProviderRegistry {
     }
 
     func iconName(forProviderID id: String) -> String? {
-        providers.first(where: { $0.id == id })?.iconName
+        agentDetectionProviders.first(where: { $0.id == id })?.iconName
     }
 
     var agentLaunchProviders: [any AIAgentLaunchProvider] {

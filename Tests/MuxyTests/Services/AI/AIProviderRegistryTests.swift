@@ -74,10 +74,33 @@ struct AIProviderRegistryTests {
         ])
     }
 
+    @Test("detection metadata includes TraeX without claiming hook or launch support")
+    func detectionMetadataIncludesTraeX() throws {
+        #expect(AIProviderRegistry.shared.agentDetectionProviders.map(\.id) == [
+            "claude",
+            "opencode",
+            "codex",
+            "cursor",
+            "copilot",
+            "droid",
+            "pi",
+            "grok",
+            "traex",
+        ])
+        let provider = try #require(
+            AIProviderRegistry.shared.agentDetectionProviders.first(where: { $0.id == "traex" })
+        )
+        #expect(provider.displayName == "TraeX")
+        #expect(provider.iconName == "traex")
+        #expect(provider.executableNames == ["traex", "traecli"])
+        #expect(!AIProviderRegistry.shared.providers.contains(where: { $0.id == "traex" }))
+        #expect(!AIProviderRegistry.shared.agentLaunchProviders.contains(where: { $0.id == "traex" }))
+    }
+
     @Test("agent launch providers have bundled icon assets")
     func agentLaunchProvidersHaveIcons() {
         let iconsURL = RepositoryRoot.find().appendingPathComponent("Muxy/Resources/ProviderIcons")
-        for provider in AIProviderRegistry.shared.agentLaunchProviders {
+        for provider in AIProviderRegistry.shared.agentDetectionProviders {
             let iconURL = iconsURL.appendingPathComponent("\(provider.iconName).svg")
             #expect(FileManager.default.fileExists(atPath: iconURL.path))
         }

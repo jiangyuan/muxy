@@ -14,9 +14,23 @@ enum ForegroundProcessInspector {
         "zsh",
     ]
 
+    private static let scriptExtensions: Set<String> = [
+        "cjs",
+        "js",
+        "mjs",
+        "pl",
+        "py",
+        "rb",
+        "sh",
+        "ts",
+    ]
+
     static func executableNameCandidates(pid: UInt64) -> [String] {
         guard let invocation = ProcessArgumentsInspector.invocation(pid: pid) else { return [] }
+        return executableNameCandidates(for: invocation)
+    }
 
+    static func executableNameCandidates(for invocation: ProcessInvocation) -> [String] {
         var candidates: [String] = []
         let executableName = lastPathComponent(of: invocation.executablePath)
         if let executableName {
@@ -31,9 +45,17 @@ enum ForegroundProcessInspector {
         if isScriptInterpreter(executableName: executableName, firstArgument: argumentNames.first),
            argumentNames.count > 1
         {
-            candidates.append(argumentNames[1])
+            let scriptName = argumentNames[1]
+            candidates.append(scriptName)
+            if let normalizedScriptName = normalizedScriptEntryPoint(scriptName) {
+                candidates.append(normalizedScriptName)
+            }
         }
-        return candidates
+        return candidates.reduce(into: []) { result, candidate in
+            if !result.contains(candidate) {
+                result.append(candidate)
+            }
+        }
     }
 
     private static func isScriptInterpreter(executableName: String?, firstArgument: String?) -> Bool {
@@ -44,6 +66,13 @@ enum ForegroundProcessInspector {
             return true
         }
         return false
+    }
+
+    private static func normalizedScriptEntryPoint(_ scriptName: String) -> String? {
+        let extensionName = (scriptName as NSString).pathExtension.lowercased()
+        guard scriptExtensions.contains(extensionName) else { return nil }
+        let normalized = (scriptName as NSString).deletingPathExtension
+        return normalized.isEmpty ? nil : normalized
     }
 
     private static func lastPathComponent(of path: String) -> String? {
